@@ -9,7 +9,7 @@ import { ImageVersion } from '../app/Models/ImageVersion.js'
 import { User } from '../app/Models/User.js'
 import { ImageStore, imageKey, newPublicId, thumbKey, trashObjectKey } from '../app/Services/ImageStore.js'
 import { toSlug } from '../app/Services/Slug.js'
-import { deleteForever, emptyTrash, restoreItems, trashItems } from '../app/Services/Trash.js'
+import { deleteForever, emptyTrash, purgeExpiredTrash, restoreItems, trashItems } from '../app/Services/Trash.js'
 
 let http: TestApp
 
@@ -238,5 +238,37 @@ describe('trash routes (task 4.2)', () => {
     await client.post('/items/trash', { imageIds: [image.id], folderIds: [] })
     await client.post('/items/restore', { imageIds: [image.id], folderIds: [] }).assertRedirect('/trash')
     expect((await Image.find(image.id))?.deletedAt).toBeNull()
+  })
+})
+
+describe('trash auto-purge (task 4.6)', () => {
+  it('purges only items whose trash timer has expired', async () => {
+    const seeded = memoryStore()
+    const store = seeded.store
+    const now = new Date('2026-11-29T12:00:00.000Z')
+
+    const expired = await seedImage('Expired', null, seeded)
+    const recent = await seedImage('Recent', null, seeded)
+    const active = await seedImage('Active', null, seeded)
+
+    await trashItems({ imageIds: [expired.id, recent.id], folderIds: [] }, store)
+
+    // Fake clock: expired was trashed 31 days ago, recent 5 days ago.
+    await Image.where({ id: expired.id }).forceUpdate({ deletedAt: new Date(now.getTime() - 31 * 24 * 60 * 60 * 1000).toISOString() })
+    await Image.where({ id: recent.id }).forceUpdate({ deletedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString() })
+
+    const result = await purgeExpiredTrash({ now, store, retentionDays: 30 })
+
+    expect(result.deleted).toBe(1)
+    expect(await Image.find(expired.id)).toBeNull()
+    expect(await Image.find(recent.id)).not.toBeNull()
+    expect((await Image.find(recent.id))?.deletedAt).not.toBeNull()
+    expect(await Image.find(active.id)).not.toBeNull()
+    expect((await Image.find(active.id))?.deletedAt).toBeNull()
+
+    // Objects of the expired image are gone; the recent one stays in trash/.
+    expect(await seeded.disk.exists(trashObjectKey(imageKey(expired.publicId, 1, 'webp')))).toBe(false)
+    expect(await seeded.disk.exists(trashObjectKey(thumbKey(expired.publicId, 1)))).toBe(false)
+    expect(await seeded.disk.exists(trashObjectKey(imageKey(recent.publicId, 1, 'webp')))).toBe(true)
   })
 })

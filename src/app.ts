@@ -18,6 +18,7 @@ import AuthProvider from '../app/Providers/AuthProvider.js'
 import StashPropsProvider from '../app/Providers/StashPropsProvider.js'
 import SessionCsrfProvider from '../app/Providers/SessionCsrfProvider.js'
 import HealthProvider from '../app/Providers/HealthProvider.js'
+import SchedulingProvider from '../app/Providers/SchedulingProvider.js'
 
 const app = createApp({
   // Session and CSRF are mounted by SessionCsrfProvider instead, which skips
@@ -26,7 +27,7 @@ const app = createApp({
   auth: { autoSession: false, autoCsrf: false },
 // HealthServiceProvider binds the container's `health` manager, which
 // HealthProvider then registers the database and storage checks into.
-  providers: [HealthServiceProvider, AuthProvider, StashPropsProvider, SessionCsrfProvider, HealthProvider],
+  providers: [HealthServiceProvider, AuthProvider, StashPropsProvider, SessionCsrfProvider, HealthProvider, SchedulingProvider],
   // Rendered into every server-rendered document. Replace public/favicon.svg
   // with your own artwork, or add more tags here (Open Graph, apple-touch-icon).
   inertia: {

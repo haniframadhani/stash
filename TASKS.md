@@ -194,8 +194,9 @@ Sidebar entries for Recent and Starred stay on their "coming soon" pages until R
   Sidebar meter from `image_versions.size` and counts; sort and view prefs persisted in `localStorage`.
   **Manual check:** upload an image → the meter number grows.
 
-- [ ] **4.6 Auto-purge** `R1.1` *(backend-only)*: Guren scheduled task deletes trash older than `TRASH_RETENTION_DAYS` using the same permanent-delete routine.
+- [x] **4.6 Auto-purge** `R1.1` *(backend-only)*: Guren scheduled task deletes trash older than `TRASH_RETENTION_DAYS` using the same permanent-delete routine.
   AC: a test with a fake clock purges only expired items.
+  Done 2026-11-29: `purgeExpiredTrash` in `app/Services/Trash.ts` (fake-clock `now`/`retentionDays`, same `deleteForever` path), scheduled as `trash:auto-purge` daily via `app/Console/Kernel.ts` + `app/Providers/SchedulingProvider.ts` (started in `bin/serve.ts`); `trashRetentionDays` added to `config/images.ts`. Test: `tests/Trash.test.ts` "trash auto-purge (task 4.6)".
 
 ## M5: Hardening and operations
 
@@ -394,3 +395,5 @@ _Agents: append one line per non-obvious decision: date · task · decision · r
 - 2026-11-29 · 4.3/4.4 · manual check passed (driven by `tests/browser/search.browser.ts`): `/` focuses, type → `/search?q=` results, clear → back; `/recent` grouped by day. `bunx guren gate` green.
 - 2026-11-29 · 4.3/4.4 · version 1.3.0 → 1.4.0 · MINOR: completed task adding user-visible features (real `/recent`, `/search`, top-bar search).
 - 2026-11-29 · 4.3/4.4 (bug follow-up) · batch selection on `/recent` was never wired (plain `ImageCard`s); reworked `drive/Recent` to reuse task 2.3 selection (click/Ctrl/Shift, Ctrl+A, Esc, range order across day groups) + `SelectionBar` with Star/Unstar + Trash, no Move targets on this page. Star keeps the selection (`preserveState`) so it can be undone from the same bar; trash clears it. Regression spec: `tests/browser/search.browser.ts` "/recent batch selection" — reproduced failing first. `docs/UI_SPEC.md` §9 records which views share selection. Version unchanged (follow-up to the 4.4 bump).
+- 2026-11-29 · 4.6 · Auto-purge: `purgeExpiredTrash` reuses `deleteForever` for trashed items past `TRASH_RETENTION_DAYS`, scheduled daily as `trash:auto-purge` via Guren schedule kernel/provider; fake-clock test proves only expired items purge.
+- 2026-11-29 · 4.6 · version 1.4.0 → 1.4.1 · PATCH: backend-only scheduled maintenance, no new user-visible capability.

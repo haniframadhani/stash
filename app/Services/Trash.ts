@@ -5,7 +5,7 @@
  *  moves them back; permanent delete removes both locations. A trashed folder
  *  hides its whole subtree and moves its images' objects too.
  */
-import { ValidationException } from '@guren/core'
+import { ValidationException, getContainer } from '@guren/core'
 import { Folder, type FolderRecord } from '../Models/Folder.js'
 import { Image, type ImageRecord } from '../Models/Image.js'
 import { ImageVersion, type ImageVersionRecord } from '../Models/ImageVersion.js'
@@ -334,6 +334,51 @@ export async function emptyTrash(store: ImageStore = ImageStore.fromContainer())
     { imageIds: images.map((image) => image.id), folderIds: folders.map((folder) => folder.id) },
     store,
   )
+}
+
+function deletedAtMs(value: unknown): number | null {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  const ms = Date.parse(String(value))
+  return Number.isNaN(ms) ? null : ms
+}
+
+/** Permanently delete items whose trash timer has expired (task 4.6,
+ *  PLANNING.md §6). `now` and `retentionDays` are explicit so a test can drive
+ *  the clock and the threshold without faking globals. */
+export async function purgeExpiredTrash(options: {
+  now?: Date
+  store?: ImageStore
+  retentionDays?: number
+} = {}): Promise<TrashResult> {
+  const now = options.now ?? new Date()
+  const store = options.store ?? ImageStore.fromContainer()
+  const retentionDays = options.retentionDays ?? getContainer().make<{ trashRetentionDays: number }>('images').trashRetentionDays
+  const cutoff = now.getTime() - retentionDays * 24 * 60 * 60 * 1000
+
+  const [images, folders] = await Promise.all([
+    Image.whereNotNull('deletedAt').get(),
+    Folder.whereNotNull('deletedAt').get(),
+  ])
+
+  const expiredImageIds = images
+    .filter((image) => {
+      const ms = deletedAtMs(image.deletedAt)
+      return ms !== null && ms <= cutoff
+    })
+    .map((image) => image.id)
+  const expiredFolderIds = folders
+    .filter((folder) => {
+      const ms = deletedAtMs(folder.deletedAt)
+      return ms !== null && ms <= cutoff
+    })
+    .map((folder) => folder.id)
+
+  if (expiredImageIds.length + expiredFolderIds.length === 0) {
+    return { trashed: 0, restored: 0, deleted: 0 }
+  }
+
+  return deleteForever({ imageIds: expiredImageIds, folderIds: expiredFolderIds }, store)
 }
 
 export { trashedFolderIds }

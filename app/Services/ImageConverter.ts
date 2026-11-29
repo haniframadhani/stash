@@ -56,6 +56,7 @@ export const DEFAULT_IMAGE_SETTINGS: ImageSettings = {
   maxPixels: 100_000_000,
   convertConcurrency: 2,
   keepVersions: 5,
+  trashRetentionDays: 30,
   thumbWidth: 320,
   thumbQuality: 70,
 }
