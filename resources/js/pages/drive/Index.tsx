@@ -21,7 +21,7 @@ import { startReplace } from '../../components/drive/upload.js'
 import type { RenameTarget } from '../../components/drive/RenameInput.js'
 import { clearRenameAttempt, takeFailedRename } from '../../components/drive/RenameInput.js'
 import type { Crumb, FolderItem, ImageItem } from '../../types.js'
-import { driveViewUrl, readDriveView, sortImages, type DriveView } from '../../lib/driveView.js'
+import { driveViewUrl, readDriveView, sortImages, writeDriveViewPrefs, type DriveView } from '../../lib/driveView.js'
 import { imageDownloadUrl, imageMenuItems } from '../../lib/imageMenu.js'
 import { classifyReviewFiles, type ReviewRow } from '../../lib/reviewFiles.js'
 import {
@@ -153,6 +153,7 @@ export default function DriveIndex({ folder, breadcrumbs, folders, images, moveT
   const updateView = useCallback((patch: Partial<DriveView>) => {
     setViewState((previous) => {
       const next = { ...previous, ...patch }
+      writeDriveViewPrefs(next)
       if (typeof window !== 'undefined') {
         const url = new URL(driveViewUrl(window.location.pathname, next), window.location.origin)
         if (lightboxId !== null) url.searchParams.set('image', String(lightboxId))

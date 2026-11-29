@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'bun:test'
+import { beforeEach, describe, expect, it } from 'bun:test'
 import type { ImageItem } from '../resources/js/types.js'
-import { DEFAULT_DRIVE_VIEW, driveViewUrl, readDriveView, sortImages } from '../resources/js/lib/driveView.js'
+import { DEFAULT_DRIVE_VIEW, driveViewUrl, readDriveView, sortImages, writeDriveViewPrefs } from '../resources/js/lib/driveView.js'
 
 /** The client's view/sort state (TASKS 1.5): URL params, clamped, and a pure
  *  comparator the grid and list views share. */
@@ -29,6 +29,23 @@ function image(overrides: Partial<ImageItem> = {}): ImageItem {
 }
 
 describe('readDriveView', () => {
+  const store = new Map<string, string>()
+  const memoryStorage: Storage = {
+    get length() { return store.size },
+    clear: () => store.clear(),
+    getItem: (key) => store.get(key) ?? null,
+    key: (index) => [...store.keys()][index] ?? null,
+    removeItem: (key) => { store.delete(key) },
+    setItem: (key, value) => { store.set(key, value) },
+  }
+
+  beforeEach(() => {
+    if (typeof localStorage === 'undefined') {
+      Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage, configurable: true })
+    }
+    localStorage.removeItem('stash.driveView')
+  })
+
   it('returns the defaults for a plain URL', () => {
     expect(readDriveView('/files')).toEqual(DEFAULT_DRIVE_VIEW)
     expect(readDriveView('/files')).toEqual({ view: 'grid', sort: 'name', order: 'asc' })
@@ -46,6 +63,16 @@ describe('readDriveView', () => {
     expect(readDriveView('/files?view=table&sort=hype&order=sideways')).toEqual(DEFAULT_DRIVE_VIEW)
     // A partial override keeps the defaults for the rest.
     expect(readDriveView('/files?sort=modified')).toEqual({ view: 'grid', sort: 'modified', order: 'asc' })
+  })
+
+  it('falls back to persisted localStorage prefs when URL params are absent', () => {
+    writeDriveViewPrefs({ view: 'list', sort: 'size', order: 'desc' })
+    expect(readDriveView('/files')).toEqual({ view: 'list', sort: 'size', order: 'desc' })
+  })
+
+  it('lets URL params override persisted prefs for deep links', () => {
+    writeDriveViewPrefs({ view: 'list', sort: 'size', order: 'desc' })
+    expect(readDriveView('/files?sort=name')).toEqual({ view: 'list', sort: 'name', order: 'desc' })
   })
 })
 
