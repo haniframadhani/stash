@@ -9,6 +9,7 @@ import { ImageVersion, type ImageVersionRecord } from '../../Models/ImageVersion
 import { ImageItem, type ImageItemData } from '../Resources/ImageItem.js'
 import { UrlBuilder } from '../../Services/UrlBuilder.js'
 import { breadcrumbsFor } from '../../Services/Folders.js'
+import { searchNames, normalizeQuery } from '../../Services/Search.js'
 
 // Minimal list shapes until later tasks swap them for API Resources with URLs.
 export interface FolderSummary {
@@ -99,14 +100,42 @@ export default class DriveController extends Controller {
     )
   }
 
+  /** `/recent` (ROUTES_SPEC §3, task 4.3): last 100 active images, newest
+   *  first; the UI groups them by day. */
   async recent(): Promise<Response> {
-    const images = (await Image.whereNull('deletedAt').orderBy('createdAt', 'desc').limit(100).get()).map(toImageSummary)
-    return this.inertia(pages.drive.Recent, { images }, { title: 'Recent' })
+    const urls = UrlBuilder.fromEnv(this.make<AppEnv>('env'))
+    const images = await Image.whereNull('deletedAt').orderBy('createdAt', 'desc').orderBy('id', 'desc').limit(100).get()
+    return this.inertia(pages.drive.Recent, { images: await toImageItems(images, urls) }, { title: 'Recent' })
   }
 
+  /** `/search?q=` (ROUTES_SPEC §3, tasks 4.3/4.4): name-contains,
+   *  case-insensitive, active folders + images, limit 200. */
+  async search(): Promise<Response> {
+    const { query } = this.validated('drive.search')
+    const q = normalizeQuery(query.q)
+    const urls = UrlBuilder.fromEnv(this.make<AppEnv>('env'))
+    const hits = await searchNames(q)
+    return this.inertia(
+      pages.drive.Search,
+      {
+        q,
+        folders: hits.folders.map((folder) => new FolderItem(folder).toJSON()),
+        images: await toImageItems(hits.images, urls),
+      },
+      { title: q === '' ? 'Search' : `Search: ${q}` },
+    )
+  }
+
+  /** `/starred` (ROUTES_SPEC §3, task 4.1): active starred images, full cards;
+   *  folders cannot be starred in v1. */
   async starred(): Promise<Response> {
-    const images = (await Image.where({ starred: 1 }).whereNull('deletedAt').orderBy('name', 'asc').get()).map(toImageSummary)
-    return this.inertia(pages.drive.Starred, { folders: [], images }, { title: 'Starred' })
+    const urls = UrlBuilder.fromEnv(this.make<AppEnv>('env'))
+    const images = await Image.where({ starred: 1 }).whereNull('deletedAt').orderBy('name', 'asc').get()
+    return this.inertia(
+      pages.drive.Starred,
+      { folders: [], images: await toImageItems(images, urls) },
+      { title: 'Starred' },
+    )
   }
 
   async trash(): Promise<Response> {

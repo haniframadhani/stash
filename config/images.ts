@@ -17,6 +17,7 @@ export interface ImageSettings {
   readonly maxPixels: number
   readonly convertConcurrency: number
   readonly keepVersions: number
+  readonly trashRetentionDays: number
   readonly thumbWidth: number
   readonly thumbQuality: number
 }
@@ -33,6 +34,7 @@ export function imageSettings(env: AppEnv): ImageSettings {
     maxPixels: env.MAX_PIXELS,
     convertConcurrency: env.CONVERT_CONCURRENCY,
     keepVersions: env.KEEP_VERSIONS,
+    trashRetentionDays: env.TRASH_RETENTION_DAYS,
     thumbWidth: 320,
     thumbQuality: 70,
   }

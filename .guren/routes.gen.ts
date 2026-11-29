@@ -5,6 +5,7 @@ export const routeManifest = {
   'drive.folder': { method: 'GET', path: '/files/:folderId' },
   'drive.index': { method: 'GET', path: '/files' },
   'drive.recent': { method: 'GET', path: '/recent' },
+  'drive.search': { method: 'GET', path: '/search' },
   'drive.starred': { method: 'GET', path: '/starred' },
   'drive.trash': { method: 'GET', path: '/trash' },
   'folders.store': { method: 'POST', path: '/folders' },
@@ -16,6 +17,7 @@ export const routeManifest = {
   'items.delete': { method: 'POST', path: '/items/delete' },
   'items.move': { method: 'POST', path: '/items/move' },
   'items.restore': { method: 'POST', path: '/items/restore' },
+  'items.star': { method: 'POST', path: '/items/star' },
   'items.trash': { method: 'POST', path: '/items/trash' },
   'login': { method: 'GET', path: '/login' },
   'login.store': { method: 'POST', path: '/login' },
@@ -77,6 +79,7 @@ export const routes = {
     folder: (params: RouteParams<'drive.folder'>, query?: RouteQuery) => route('drive.folder', params, query),
     index: (query?: RouteQuery) => route('drive.index', query),
     recent: (query?: RouteQuery) => route('drive.recent', query),
+    search: (query?: RouteQuery) => route('drive.search', query),
     starred: (query?: RouteQuery) => route('drive.starred', query),
     trash: (query?: RouteQuery) => route('drive.trash', query)
   },
@@ -94,6 +97,7 @@ export const routes = {
     delete: (query?: RouteQuery) => route('items.delete', query),
     move: (query?: RouteQuery) => route('items.move', query),
     restore: (query?: RouteQuery) => route('items.restore', query),
+    star: (query?: RouteQuery) => route('items.star', query),
     trash: (query?: RouteQuery) => route('items.trash', query)
   },
   login: Object.assign(
@@ -167,14 +171,16 @@ function appendQueryString(path: string, query?: RouteQuery): string {
 declare module '@guren/core' {
   interface GurenRouteContracts {
     routes: {
+      'drive.search': { query: { q: string } }
       'folders.store': { body: { name: string; parentId?: number | null } }
       'folders.update': { params: { id: string }; body: { name?: string; parentId?: number | null } }
       'images.replace': { params: { id: string }; body: { format?: "webp" | "avif" | "original"; quality?: number; maxDimension?: number } }
       'images.restoreVersion': { params: { id: string; version: string } }
-      'images.update': { params: { id: string }; body: { name?: string } }
+      'images.update': { params: { id: string }; body: { name?: string; starred?: boolean } }
       'items.delete': { body: { imageIds: number[]; folderIds: number[] } }
       'items.move': { body: { imageIds: number[]; folderIds: number[]; targetFolderId: number | null } }
       'items.restore': { body: { imageIds: number[]; folderIds: number[] } }
+      'items.star': { body: { imageIds: number[]; folderIds: number[]; starred: boolean } }
       'items.trash': { body: { imageIds: number[]; folderIds: number[] } }
       'login.store': { body: { email: string; password: string; remember: boolean } }
       'profile.update': { body: { name: string; email: string; password: string; currentPassword: string } }

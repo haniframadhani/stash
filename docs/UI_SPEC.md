@@ -29,7 +29,7 @@ Goal: feel like Google Drive / OneDrive for images. Light, calm, content-first. 
 ```
 
 - Sidebar 256px on `lg+`, a drawer below `lg`. Top bar and toolbar are sticky. `⎋` is log out.
-- Selection mode shows a floating action bar at the bottom of the view with the count and a clear action (`✕  3 selected`); **Move** (task 2.4) is live, and `🔗 Copy link`, `★ Star` and `🗑 Trash` join it once those actions exist. On mobile it sticks to the bottom edge.
+- Selection mode shows a floating action bar at the bottom of the view with the count and a clear action (`✕  3 selected`); **Move** (task 2.4), `★ Star` (task 4.1) and `🗑 Trash` (task 4.2) are live, and `🔗 Copy link` joins it with R1.2. On mobile it sticks to the bottom edge.
 
 ## 2. Visual tokens
 
@@ -175,6 +175,7 @@ List newest first: `v3 (current) · AVIF · 610 KB · 2 days ago`, with actions:
 - **Loading:** skeleton cards (same grid, no layout shift).
 - **Empty:** My Files "Drop images here or press **New**"; Trash "Trash is empty"; Starred "Star images to find them quickly"; Search "No results for *{q}*".
 - **Error:** inline card with message and Retry. If `/health` reports storage down, show a banner: "Storage is unreachable. Is your S3 service running?".
+- **Selection:** the same click / Ctrl / Shift / Ctrl+A rules and the floating bar work on My Files, Recent and Starred. Without move targets (Recent, Starred) the bar offers `★ Star` / `Unstar` and `🗑 Trash` only.
 - **Login page:** email and password only. No "register" or "forgot password" links.
 
 ## 10. Responsive and accessibility

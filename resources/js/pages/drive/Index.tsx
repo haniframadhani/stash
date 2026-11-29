@@ -21,7 +21,7 @@ import { startReplace } from '../../components/drive/upload.js'
 import type { RenameTarget } from '../../components/drive/RenameInput.js'
 import { clearRenameAttempt, takeFailedRename } from '../../components/drive/RenameInput.js'
 import type { Crumb, FolderItem, ImageItem } from '../../types.js'
-import { driveViewUrl, readDriveView, sortImages, type DriveView } from '../../lib/driveView.js'
+import { driveViewUrl, readDriveView, sortImages, writeDriveViewPrefs, type DriveView } from '../../lib/driveView.js'
 import { imageDownloadUrl, imageMenuItems } from '../../lib/imageMenu.js'
 import { classifyReviewFiles, type ReviewRow } from '../../lib/reviewFiles.js'
 import {
@@ -153,6 +153,7 @@ export default function DriveIndex({ folder, breadcrumbs, folders, images, moveT
   const updateView = useCallback((patch: Partial<DriveView>) => {
     setViewState((previous) => {
       const next = { ...previous, ...patch }
+      writeDriveViewPrefs(next)
       if (typeof window !== 'undefined') {
         const url = new URL(driveViewUrl(window.location.pathname, next), window.location.origin)
         if (lightboxId !== null) url.searchParams.set('image', String(lightboxId))
@@ -247,9 +248,42 @@ export default function DriveIndex({ folder, breadcrumbs, folders, images, moveT
     })
   }, [])
 
+  /** Task 4.1 Star: optimistic flag with rollback on error (UI_SPEC §7).
+   *  `items.star` is DB-only; the redirect reloads the page and the override
+   *  clears once the server's truth lands. */
+  const [starOverrides, setStarOverrides] = useState<ReadonlyMap<number, boolean>>(new Map())
+  const starImages = useCallback((imageIds: number[], starred: boolean) => {
+    const ids = [...new Set(imageIds)]
+    if (ids.length === 0) return
+    setStarOverrides((current) => {
+      const next = new Map(current)
+      for (const id of ids) next.set(id, starred)
+      return next
+    })
+    inertiaRouter.post('/items/star', { imageIds: ids, folderIds: [], starred }, {
+      preserveScroll: true,
+      preserveState: true,
+      onError: () => showToast('error', starred ? 'Could not star the selection.' : 'Could not unstar the selection.'),
+      onFinish: () => {
+        setStarOverrides((current) => {
+          const next = new Map(current)
+          for (const id of ids) next.delete(id)
+          return next
+        })
+      },
+    })
+  }, [])
+
   const hiddenImages = useMemo(() => new Set(optimisticMove?.imageIds ?? []), [optimisticMove])
   const hiddenFolders = useMemo(() => new Set(optimisticMove?.folderIds ?? []), [optimisticMove])
-  const sortedImages = useMemo(() => sorted.filter((image) => !hiddenImages.has(image.id)), [sorted, hiddenImages])
+  const applyStar = useCallback((image: ImageItem): ImageItem => {
+    const override = starOverrides.get(image.id)
+    return override === undefined || override === image.starred ? image : { ...image, starred: override }
+  }, [starOverrides])
+  const sortedImages = useMemo(
+    () => sorted.filter((image) => !hiddenImages.has(image.id)).map(applyStar),
+    [sorted, hiddenImages, applyStar],
+  )
   const visibleFolders = useMemo(() => folders.filter((child) => !hiddenFolders.has(child.id)), [folders, hiddenFolders])
 
   // Task 2.5: context menu and lightbox.
@@ -417,6 +451,11 @@ export default function DriveIndex({ folder, breadcrumbs, folders, images, moveT
           setMenu(null)
           openReplace(target)
         },
+        onStar: () => {
+          const target = menu.image
+          setMenu(null)
+          starImages([target.id], !target.starred)
+        },
         onTrash: () => {
           const target = menu.image
           setMenu(null)
@@ -543,6 +582,17 @@ export default function DriveIndex({ folder, breadcrumbs, folders, images, moveT
           if (selection.ids.size === 0) return
           openPicker({ imageIds: [...selection.ids], folderIds: [] })
         }}
+        onStar={() => {
+          const ids = [...selection.ids]
+          if (ids.length === 0) return
+          const selected = sortedImages.filter((image) => selection.ids.has(image.id))
+          const allStarred = selected.length > 0 && selected.every((image) => image.starred)
+          starImages(ids, !allStarred)
+        }}
+        starred={(() => {
+          const selected = sortedImages.filter((image) => selection.ids.has(image.id))
+          return selected.length > 0 && selected.every((image) => image.starred)
+        })()}
         onTrash={() => {
           if (selection.ids.size === 0) return
           trashItems({ imageIds: [...selection.ids], folderIds: [] })

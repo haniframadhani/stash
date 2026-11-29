@@ -1,7 +1,6 @@
-/** Body contract of `images.update` (ROUTES_SPEC §4). Rename only for now —
- *  `folderId` and `starred` arrive with the Move (2.4) and Star (4.1) tasks,
- *  so the schema carries `name` and nothing else. Names follow the same rules
- *  as folders: 1–255 chars, no path separators; the sibling-clash rule is
+/** Body contract of `images.update` (ROUTES_SPEC §4): rename (task 2.2) and
+ *  `starred` (task 4.1); both optional. Names follow the same rules as
+ *  folders: 1–255 chars, no path separators; the sibling-clash rule is
  *  business logic in app/Services/Images.ts.
  */
 import { z } from 'zod'
@@ -17,6 +16,7 @@ const imageName = z
 
 export const ImageUpdateSchema = z.object({
   name: imageName.optional(),
+  starred: z.boolean().optional(),
 })
 
 /** `:id` path segment of `images.update`: digits only, so any other segment is

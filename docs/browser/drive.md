@@ -13,6 +13,7 @@ generated: { by: process:guren-browser-map }
 | GET | /files | drive.index |  |  |
 | GET | /files/:folderId | drive.folder |  |  |
 | GET | /recent | drive.recent |  | drive/Recent |
+| GET | /search | drive.search |  | drive/Search |
 | GET | /starred | drive.starred |  | drive/Starred |
 | GET | /trash | drive.trash |  | drive/Trash |
 <!-- /guren:browser routes -->

@@ -24,6 +24,10 @@ export interface ApiRoutes {
     method: 'GET'
     path: '/recent'
   }
+  'drive.search': {
+    method: 'GET'
+    path: '/search'
+  }
   'drive.starred': {
     method: 'GET'
     path: '/starred'
@@ -58,7 +62,7 @@ export interface ApiRoutes {
   'images.update': {
     method: 'PATCH'
     path: '/images/:id'
-    body: { name?: string }
+    body: { name?: string; starred?: boolean }
   }
   'items.delete': {
     method: 'POST'
@@ -74,6 +78,11 @@ export interface ApiRoutes {
     method: 'POST'
     path: '/items/restore'
     body: { imageIds?: (number | string)[]; folderIds?: (number | string)[] }
+  }
+  'items.star': {
+    method: 'POST'
+    path: '/items/star'
+    body: { imageIds?: (number | string)[]; folderIds?: (number | string)[]; starred: boolean }
   }
   'items.trash': {
     method: 'POST'
@@ -335,6 +344,7 @@ const routes: Record<string, { method: string; path: string }> = {
   'drive.folder': { method: 'GET', path: '/files/:folderId' },
   'drive.index': { method: 'GET', path: '/files' },
   'drive.recent': { method: 'GET', path: '/recent' },
+  'drive.search': { method: 'GET', path: '/search' },
   'drive.starred': { method: 'GET', path: '/starred' },
   'drive.trash': { method: 'GET', path: '/trash' },
   'folders.store': { method: 'POST', path: '/folders' },
@@ -346,6 +356,7 @@ const routes: Record<string, { method: string; path: string }> = {
   'items.delete': { method: 'POST', path: '/items/delete' },
   'items.move': { method: 'POST', path: '/items/move' },
   'items.restore': { method: 'POST', path: '/items/restore' },
+  'items.star': { method: 'POST', path: '/items/star' },
   'items.trash': { method: 'POST', path: '/items/trash' },
   'login': { method: 'GET', path: '/login' },
   'login.store': { method: 'POST', path: '/login' },

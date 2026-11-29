@@ -1,9 +1,9 @@
 /** Image mutations (ROUTES_SPEC §4): PATCH /images/:id renames an image and
- *  POST /images/:id/versions replaces it with version n+1. The rename answers a
- *  redirect (303 for Inertia) back to the folder the image lives in, and never
- *  touches `current_version` or any stored object — every permanent link keeps
- *  working, since lookups match `publicId` only. `folderId` and `starred`
- *  arrive with the Move (2.4) and Star (4.1) tasks.
+ *  toggles `starred`, and POST /images/:id/versions replaces it with version
+ *  n+1. The rename answers a redirect (303 for Inertia) back to the folder the
+ *  image lives in, and never touches `current_version` or any stored object —
+ *  every permanent link keeps working, since lookups match `publicId` only.
+ *  Star is DB-only (task 4.1); moving uses `items.move`.
  */
 import { Controller, HttpException, ValidationException } from '@guren/core'
 import type { AppEnv } from '@guren/core'
@@ -13,7 +13,7 @@ import { ImageVersion } from '../../Models/ImageVersion.js'
 import type { UserRecord } from '../../Models/User.js'
 import { ImageItem } from '../Resources/ImageItem.js'
 import { ImageConversionError } from '../../Services/ImageErrors.js'
-import { renameImage } from '../../Services/Images.js'
+import { renameImage, setStarred } from '../../Services/Images.js'
 import { replaceImage } from '../../Services/Uploads.js'
 import { UrlBuilder } from '../../Services/UrlBuilder.js'
 
@@ -26,6 +26,9 @@ export default class ImageController extends Controller {
     const image = await this.activeImage(Number(params.id))
     if (body.name !== undefined) {
       await renameImage(image, body.name)
+    }
+    if (body.starred !== undefined) {
+      await setStarred([image.id], body.starred)
     }
     return this.redirect(redirectTargetFor(image.folderId))
   }

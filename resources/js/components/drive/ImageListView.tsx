@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowUp, Star } from 'lucide-react'
 import { useRef } from 'react'
 import type { ImageItem } from '../../types.js'
 import { formatBytes, formatRelative } from '../../lib/format.js'
@@ -160,18 +160,21 @@ export default function ImageListView({
                   className="h-10 w-10 rounded-g-ctl bg-g-raised object-cover"
                 />
               </td>
-              <td className="max-w-[16rem] truncate px-3 py-2 text-g-heading" title={image.name}>
-                {renaming?.id === image.id ? (
-                  <RenameInput
-                    target={{ kind: 'image', id: image.id }}
-                    initialName={renameValue ?? image.name}
-                    error={renameError ?? null}
-                    onDone={onRenameDone ?? (() => {})}
-                    onCancel={onRenameCancel ?? (() => {})}
-                  />
-                ) : (
-                  image.name
-                )}
+              <td className="max-w-[16rem] px-3 py-2 text-g-heading" title={image.name}>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  {image.starred && <Star className="h-3.5 w-3.5 shrink-0 fill-current text-g-accent-text" aria-label="Starred" />}
+                  {renaming?.id === image.id ? (
+                    <RenameInput
+                      target={{ kind: 'image', id: image.id }}
+                      initialName={renameValue ?? image.name}
+                      error={renameError ?? null}
+                      onDone={onRenameDone ?? (() => {})}
+                      onCancel={onRenameCancel ?? (() => {})}
+                    />
+                  ) : (
+                    <span className="truncate">{image.name}</span>
+                  )}
+                </span>
               </td>
               <td className="px-3 py-2 text-xs font-bold uppercase text-g-muted">{image.format}</td>
               <td className="px-3 py-2 font-mono text-xs text-g-text-2">

@@ -11,7 +11,6 @@ import {
   X,
   LogOut,
   Plus,
-  Search,
 } from "lucide-react";
 import {
   useCallback,
@@ -29,6 +28,7 @@ import ReviewDialog, { type ReviewUpload } from "./drive/ReviewDialog.js";
 import NewFolderDialog from "./drive/NewFolderDialog.js";
 import UploadQueue from "./drive/UploadQueue.js";
 import DropOverlay from "./drive/DropOverlay.js";
+import SearchBox from "./drive/SearchBox.js";
 import {
   enqueueUploads,
   setOnUploaded,
@@ -57,7 +57,10 @@ function SidebarNav({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Drive" className="flex flex-col gap-1">
+    <nav
+      aria-label="Drive"
+      className="min-h-0 flex-1 overflow-y-auto overscroll-contain flex flex-col gap-1"
+    >
       {NAV_ITEMS.map((item) => {
         const active =
           activePath === item.href || activePath.startsWith(`${item.href}/`);
@@ -104,7 +107,7 @@ function StorageMeter({
   imageCount: number;
 }) {
   return (
-    <div className="mt-auto border-t border-g-line px-3 pt-3 text-xs text-g-muted">
+    <div className="shrink-0 border-t border-g-line px-3 pt-3 text-xs text-g-muted">
       <p>
         {formatBytes(usedBytes)} used · {imageCount}{" "}
         {imageCount === 1 ? "image" : "images"}
@@ -343,11 +346,7 @@ export default function Layout({ children }: PropsWithChildren) {
           Stash
         </Link>
 
-        {/* Search arrives with task 4.4; the pill holds the layout meanwhile. */}
-        <div className="mx-auto hidden w-full max-w-xl items-center gap-2 rounded-g-ctl border border-transparent bg-g-raised px-4 py-2 text-g-muted sm:flex">
-          <Search className="h-4 w-4" aria-hidden />
-          <span>Search images and folders</span>
-        </div>
+        <SearchBox />
 
         {props.auth.user ? (
           <Link
@@ -369,7 +368,7 @@ export default function Layout({ children }: PropsWithChildren) {
       <StorageBanner />
 
       <div className="flex flex-1">
-        <aside className="hidden w-64 shrink-0 border-r border-g-line bg-g-panel lg:block">
+        <aside className="hidden w-64 shrink-0 self-start border-r border-g-line bg-g-panel lg:sticky lg:top-16 lg:block lg:h-[calc(100dvh-4rem)]">
           <Sidebar
             activePath={url}
             onPickFiles={() => fileInputRef.current?.click()}
@@ -390,9 +389,9 @@ export default function Layout({ children }: PropsWithChildren) {
               role="dialog"
               aria-modal="true"
               aria-label="Drive menu"
-              className="absolute inset-y-0 left-0 w-64 border-r border-g-line bg-g-panel shadow-g-float"
+              className="absolute left-0 top-0 flex h-[100dvh] w-64 flex-col border-r border-g-line bg-g-panel shadow-g-float"
             >
-              <div className="flex items-center justify-between px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between px-4 py-3">
                 <span className="flex items-center gap-2 font-bold text-g-heading">
                   <Cloud className="h-5 w-5 text-g-accent" aria-hidden />
                   Stash
@@ -406,15 +405,17 @@ export default function Layout({ children }: PropsWithChildren) {
                   <X className="h-5 w-5" aria-hidden />
                 </button>
               </div>
-              <Sidebar
-                activePath={url}
-                onNavigate={() => setDrawerOpen(false)}
-                onPickFiles={() => fileInputRef.current?.click()}
-                onNewFolder={() => {
-                  setDrawerOpen(false);
-                  setNewFolderOpen(true);
-                }}
-              />
+              <div className="min-h-0 flex-1">
+                <Sidebar
+                  activePath={url}
+                  onNavigate={() => setDrawerOpen(false)}
+                  onPickFiles={() => fileInputRef.current?.click()}
+                  onNewFolder={() => {
+                    setDrawerOpen(false);
+                    setNewFolderOpen(true);
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}

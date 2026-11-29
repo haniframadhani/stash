@@ -1,11 +1,13 @@
 /** Bulk item mutations (ROUTES_SPEC §4). Task 2.4 ships `items.move`; task 4.2
- *  adds `items.trash`, `items.restore`, `items.delete` and `trash.empty`. Each
- *  action validates the batch, delegates the work to a service, flashes the
- *  count and redirects: drive mutations answer back on the page the user is on.
+ *  adds `items.trash`, `items.restore`, `items.delete` and `trash.empty`;
+ *  task 4.1 adds `items.star`. Each action validates the batch, delegates the
+ *  work to a service, flashes the count and redirects: drive mutations answer
+ *  back on the page the user is on.
  */
-import { Controller, getSessionFromContext } from '@guren/core'
+import { Controller, getSessionFromContext, isSafeRedirectUrl } from '@guren/core'
 import type { UserRecord } from '../../Models/User.js'
 import { moveItems } from '../../Services/Move.js'
+import { setStarred } from '../../Services/Images.js'
 import { deleteForever, emptyTrash, restoreItems, trashItems } from '../../Services/Trash.js'
 
 export default class ItemController extends Controller {
@@ -22,6 +24,24 @@ export default class ItemController extends Controller {
       })
     }
     return this.redirect(redirectTargetFor(result.fromFolderId))
+  }
+
+  /** `items.star` (ROUTES_SPEC §4, task 4.1): star or unstar images in one
+   *  atomic batch. Star is DB-only; nothing about a stored object changes.
+   *  Redirects back to the page the request came from, so the same call works
+   *  on `/files`, inside a folder and on `/starred`. */
+  async star(): Promise<Response> {
+    // Defense in depth: the route already sits behind the auth middleware.
+    await this.auth.userOrFail<UserRecord>()
+    const { body } = this.validated('items.star')
+
+    const changed = await setStarred(body.imageIds, body.starred)
+    getSessionFromContext(this.ctx)?.flash('flash', {
+      success: body.starred
+        ? `Starred ${changed} ${changed === 1 ? 'item' : 'items'}`
+        : `Unstarred ${changed} ${changed === 1 ? 'item' : 'items'}`,
+    })
+    return this.redirect(this.redirectBack())
   }
 
   async trash(): Promise<Response> {
@@ -63,6 +83,14 @@ export default class ItemController extends Controller {
         : 'Trash was already empty',
     })
     return this.redirect('/trash')
+  }
+
+  /** The page the request came from, when it is safe (same origin or an
+   *  app-relative path); `/files` otherwise. Never trusts a foreign Referer. */
+  private redirectBack(): string {
+    const referer = this.ctx.req.header('referer') ?? ''
+    if (referer !== '' && isSafeRedirectUrl(referer, this.ctx.req.url)) return referer
+    return '/files'
   }
 }
 

@@ -42,3 +42,17 @@ export const ItemBatchSchema = z
       ctx.addIssue({ code: 'custom', path: ['items'], message: 'Handle at most 500 items at a time.' })
     }
   })
+
+/** Body contract of `items.star` (ROUTES_SPEC §4, task 4.1): the batch shape
+ *  plus `starred`. Only images can be starred, so `folderIds` is accepted for
+ *  parity but ignored; at least one image is required. */
+export const ItemStarSchema = z
+  .object({ imageIds: itemIds, folderIds: itemIds, starred: z.boolean() })
+  .superRefine((body, ctx) => {
+    if (body.imageIds.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['imageIds'], message: 'Select at least one image to star.' })
+    }
+    if (body.imageIds.length + body.folderIds.length > 500) {
+      ctx.addIssue({ code: 'custom', path: ['items'], message: 'Handle at most 500 items at a time.' })
+    }
+  })
