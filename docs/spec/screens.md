@@ -13,13 +13,14 @@ Derived from `routes/web.ts`, controller `this.inertia(...)` calls, and page com
 
 Page references are attributed to the controller action whose body makes the call, so a page lists only the routes of the action that renders it. A page referenced outside any action keeps a row with an empty Routes cell.
 
-## Pages (6)
+## Pages (7)
 
 | Page | Props | Routes |
 |------|-------|--------|
 | auth/Login | { email?: string errors?: ValidationErrors<'email' \| 'password'> } | GET /login → LoginController.show |
 | drive/Index | { folder: FolderItem \| null breadcrumbs: Crumb[] folders: FolderItem[] images?: ImageItem[] moveTargets: FolderItem[] } |  |
-| drive/Recent | { images: ImageSummary[] } | GET /recent → DriveController.recent |
+| drive/Recent | { images: ImageItem[] } | GET /recent → DriveController.recent |
+| drive/Search | { q: string folders: FolderItem[] images: ImageItem[] } | GET /search → DriveController.search |
 | drive/Starred | { /** Folders cannot be starred in v1; always empty. */ folders: { id: number, name: string }[] images: ImageItem[] } | GET /starred → DriveController.starred |
 | drive/Trash | { folders: { id: number, name: string }[] images: { id: number, name: string, starred: boolean }[] } | GET /trash → DriveController.trash |
 | profile/Edit | { profile: { name: string; email: string } errors?: ValidationErrors<'name' \| 'email' \| 'password' \| 'currentPassword'> status?: string } | GET /profile → ProfileController.edit, PUT /profile → ProfileController.update |

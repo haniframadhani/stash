@@ -5,6 +5,7 @@ export const routeManifest = {
   'drive.folder': { method: 'GET', path: '/files/:folderId' },
   'drive.index': { method: 'GET', path: '/files' },
   'drive.recent': { method: 'GET', path: '/recent' },
+  'drive.search': { method: 'GET', path: '/search' },
   'drive.starred': { method: 'GET', path: '/starred' },
   'drive.trash': { method: 'GET', path: '/trash' },
   'folders.store': { method: 'POST', path: '/folders' },
@@ -78,6 +79,7 @@ export const routes = {
     folder: (params: RouteParams<'drive.folder'>, query?: RouteQuery) => route('drive.folder', params, query),
     index: (query?: RouteQuery) => route('drive.index', query),
     recent: (query?: RouteQuery) => route('drive.recent', query),
+    search: (query?: RouteQuery) => route('drive.search', query),
     starred: (query?: RouteQuery) => route('drive.starred', query),
     trash: (query?: RouteQuery) => route('drive.trash', query)
   },
@@ -169,6 +171,7 @@ function appendQueryString(path: string, query?: RouteQuery): string {
 declare module '@guren/core' {
   interface GurenRouteContracts {
     routes: {
+      'drive.search': { query: { q: string } }
       'folders.store': { body: { name: string; parentId?: number | null } }
       'folders.update': { params: { id: string }; body: { name?: string; parentId?: number | null } }
       'images.replace': { params: { id: string }; body: { format?: "webp" | "avif" | "original"; quality?: number; maxDimension?: number } }

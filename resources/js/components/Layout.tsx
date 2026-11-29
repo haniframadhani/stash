@@ -11,7 +11,6 @@ import {
   X,
   LogOut,
   Plus,
-  Search,
 } from "lucide-react";
 import {
   useCallback,
@@ -29,6 +28,7 @@ import ReviewDialog, { type ReviewUpload } from "./drive/ReviewDialog.js";
 import NewFolderDialog from "./drive/NewFolderDialog.js";
 import UploadQueue from "./drive/UploadQueue.js";
 import DropOverlay from "./drive/DropOverlay.js";
+import SearchBox from "./drive/SearchBox.js";
 import {
   enqueueUploads,
   setOnUploaded,
@@ -343,11 +343,7 @@ export default function Layout({ children }: PropsWithChildren) {
           Stash
         </Link>
 
-        {/* Search arrives with task 4.4; the pill holds the layout meanwhile. */}
-        <div className="mx-auto hidden w-full max-w-xl items-center gap-2 rounded-g-ctl border border-transparent bg-g-raised px-4 py-2 text-g-muted sm:flex">
-          <Search className="h-4 w-4" aria-hidden />
-          <span>Search images and folders</span>
-        </div>
+        <SearchBox />
 
         {props.auth.user ? (
           <Link

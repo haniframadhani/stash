@@ -24,6 +24,10 @@ export interface ApiRoutes {
     method: 'GET'
     path: '/recent'
   }
+  'drive.search': {
+    method: 'GET'
+    path: '/search'
+  }
   'drive.starred': {
     method: 'GET'
     path: '/starred'
@@ -340,6 +344,7 @@ const routes: Record<string, { method: string; path: string }> = {
   'drive.folder': { method: 'GET', path: '/files/:folderId' },
   'drive.index': { method: 'GET', path: '/files' },
   'drive.recent': { method: 'GET', path: '/recent' },
+  'drive.search': { method: 'GET', path: '/search' },
   'drive.starred': { method: 'GET', path: '/starred' },
   'drive.trash': { method: 'GET', path: '/trash' },
   'folders.store': { method: 'POST', path: '/folders' },

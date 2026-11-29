@@ -17,6 +17,7 @@ export const pageManifest = {
   'auth/Login': './pages/auth/Login.tsx',
   'drive/Index': './pages/drive/Index.tsx',
   'drive/Recent': './pages/drive/Recent.tsx',
+  'drive/Search': './pages/drive/Search.tsx',
   'drive/Starred': './pages/drive/Starred.tsx',
   'drive/Trash': './pages/drive/Trash.tsx',
   'profile/Edit': './pages/profile/Edit.tsx',
@@ -32,11 +33,6 @@ export function isPageId(value: string): value is PageId {
   return Object.prototype.hasOwnProperty.call(pageManifest, value)
 }
 
-interface ImageSummary {
-  id: number
-  name: string
-  starred: boolean
-}
 /**
  * Auto-extracted Props types from page components.
  */
@@ -53,7 +49,12 @@ export interface PagePropsMap {
   moveTargets: FolderItem[]
 }
   'drive/Recent': {
-  images: ImageSummary[]
+  images: ImageItem[]
+}
+  'drive/Search': {
+  q: string
+  folders: FolderItem[]
+  images: ImageItem[]
 }
   'drive/Starred': {
   /** Folders cannot be starred in v1; always empty. */
@@ -95,6 +96,7 @@ export const pages = {
   drive: {
     Index: defineGeneratedPage<'drive/Index', PagePropsMap['drive/Index']>('drive/Index', pageManifest['drive/Index']),
     Recent: defineGeneratedPage<'drive/Recent', PagePropsMap['drive/Recent']>('drive/Recent', pageManifest['drive/Recent']),
+    Search: defineGeneratedPage<'drive/Search', PagePropsMap['drive/Search']>('drive/Search', pageManifest['drive/Search']),
     Starred: defineGeneratedPage<'drive/Starred', PagePropsMap['drive/Starred']>('drive/Starred', pageManifest['drive/Starred']),
     Trash: defineGeneratedPage<'drive/Trash', PagePropsMap['drive/Trash']>('drive/Trash', pageManifest['drive/Trash'])
   },
