@@ -173,9 +173,10 @@ Sidebar entries for Recent and Starred stay on their "coming soon" pages until R
 
 ## M4: Drive polish
 
-- [ ] **4.1 Star and Starred view** `R1.1`
+- [x] **4.1 Star and Starred view** `R1.1`
   `items.star`, star badge on cards, ★ in the menu and selection bar, `/starred` page.
   **Manual check:** star two images → open Starred → both listed; unstar → gone.
+  Done 2026-11-29: `POST /items/star` (`items.star`, `ItemStarSchema`, `setStarred` in `app/Services/Images.ts`: DB-only, no version bump, no object move, `updated_at` untouched, unknown/trashed ids reject the whole batch, folders can't be starred; redirect back to the safe Referer or `/files`); `PATCH /images/:id` also accepts `starred` (ROUTES_SPEC §4); `drive.starred` returns full `ImageItem`s (`folders: []`). UI: star badge on grid + list cards, `Star`/`Unstar` in the shared image menu (now shared with the `/starred` page), selection-bar `★ Star`/`Unstar` toggle, optimistic star with rollback (UI_SPEC §7), reworked `drive/Starred` (grid + unstar menu, empty state); `docs/spec` + `docs/browser` regenerated; `lightbox.browser.ts` updated (Star no longer hidden). Tests: `tests/Star.test.ts` (15) + `tests/browser/star.browser.ts` (the Manual check). `bun run typecheck`, `bun test` (229), `bun run test:browser` (48 + 1 skip), `bunx guren gate` green. Manual check driven by `tests/browser/star.browser.ts` (no interactive browser tooling in this session).
 
 - [x] **4.2 Trash** `R1`
   `items.trash`, `items.restore`, `items.delete`, `trash.empty`, Trash page with Restore, Delete forever, and Empty trash (confirm dialogs), "Moved to trash · Undo" toast. Trashed images' public URLs return 404 immediately.
@@ -382,3 +383,9 @@ _Agents: append one line per non-obvious decision: date · task · decision · r
 - 2026-11-27 · 3.2 · `Index.tsx` keeps the last lightbox image (`lastLightbox`/`shownImage`) while the deferred `images` prop reloads · the restore redirect reloads the grid, and without the fallback the overlay unmounted and closed the Info panel right after Make current.
 - 2026-11-27 · 3.2 · Manual check result: driven by `tests/browser/versions.browser.ts` (Info lists v2→v1, Make current on v1 moves the latest URL to v1 while v2's pinned preview still serves v2's bytes, then v2 is restored; Copy link is absent without a files domain) — no interactive browser tooling, so the `verify-in-browser` recording step was not run.
 - 2026-11-27 · 3.2 · version 1.1.0 → 1.2.0 · Versions panel and restore is a new owner-visible capability (MINOR).
+- 2026-11-29 · 4.1 · star is DB-only (no `updated_at` bump, no object move, no version bump); `items.star` redirects to a safe same-origin Referer, else `/files` · starring must not reorder by modified or disturb immutable links, and the same call works on `/files`, in a folder and on `/starred`.
+- 2026-11-29 · 4.1 · `/starred` reuses full `ImageItem` cards; `imageMenuItems` hides Open/Rename/Move when no handler is passed · one menu source, no dead actions on the Starred page.
+- 2026-11-29 · 4.1 · manual check passed (driven by `tests/browser/star.browser.ts`, no interactive browser tooling): star two images → `/starred` lists both with badges; unstar from `/starred` → gone; full browser suite 48 passed + 1 skipped.
+- 2026-11-29 · 4.1 · version 1.2.0 → 1.3.0 · MINOR: a completed task adding a user-visible feature (star action + Starred view).
+
+- 2026-11-29 · 4.1 (bug follow-up) · batch selection on `/starred` was never wired; reworked `drive/Starred` to reuse task 2.3 selection (click/Ctrl/Shift, Ctrl+A, Esc, range order) + `SelectionBar`; `SelectionBar.onMove` made optional · selection must work identically on Starred and My Files; on `/starred` the bar offers `Unstar selected` + `Trash` (no Move targets on this page). Regression spec: `tests/browser/star.browser.ts` "batch selection on Starred". Reproduced failing first. `bun run typecheck`, `bun test` (229), `bun run test:browser` (49 + 1 skip), `bunx guren gate` green. Version unchanged (follow-up to the 4.1 bump).

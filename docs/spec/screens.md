@@ -20,6 +20,6 @@ Page references are attributed to the controller action whose body makes the cal
 | auth/Login | { email?: string errors?: ValidationErrors<'email' \| 'password'> } | GET /login → LoginController.show |
 | drive/Index | { folder: FolderItem \| null breadcrumbs: Crumb[] folders: FolderItem[] images?: ImageItem[] moveTargets: FolderItem[] } |  |
 | drive/Recent | { images: ImageSummary[] } | GET /recent → DriveController.recent |
-| drive/Starred | { folders: { id: number, name: string }[] images: ImageSummary[] } | GET /starred → DriveController.starred |
+| drive/Starred | { /** Folders cannot be starred in v1; always empty. */ folders: { id: number, name: string }[] images: ImageItem[] } | GET /starred → DriveController.starred |
 | drive/Trash | { folders: { id: number, name: string }[] images: { id: number, name: string, starred: boolean }[] } | GET /trash → DriveController.trash |
 | profile/Edit | { profile: { name: string; email: string } errors?: ValidationErrors<'name' \| 'email' \| 'password' \| 'currentPassword'> status?: string } | GET /profile → ProfileController.edit, PUT /profile → ProfileController.update |

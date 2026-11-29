@@ -40,6 +40,7 @@ export const imagesUpdateForm: RouteFormContract<'images.update', 'PATCH', '/ima
   path: '/images/:id',
   fields: {
     name: { type: 'string', required: false, minLength: 1, maxLength: 255 },
+    starred: { type: 'boolean', required: false },
   },
 }
 
@@ -71,6 +72,17 @@ export const itemsRestoreForm: RouteFormContract<'items.restore', 'POST', '/item
   fields: {
     imageIds: { type: 'array', required: false },
     folderIds: { type: 'array', required: false },
+  },
+}
+
+export const itemsStarForm: RouteFormContract<'items.star', 'POST', '/items/star', ApiRoutes['items.star']['body']> = {
+  route: 'items.star',
+  method: 'POST',
+  path: '/items/star',
+  fields: {
+    imageIds: { type: 'array', required: false },
+    folderIds: { type: 'array', required: false },
+    starred: { type: 'boolean', required: true },
   },
 }
 

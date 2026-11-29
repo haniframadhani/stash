@@ -63,10 +63,10 @@ test.describe('context menu and lightbox', () => {
     await expect(menu.getByRole('menuitem', { name: 'Download' })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Rename' })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Move to…' })).toBeVisible()
-    // Share (3.3), Replace (3.1) and Move to trash (4.2) shipped; Star is still hidden.
+    // Share (3.3), Replace (3.1), Move to trash (4.2) and Star (4.1) shipped.
     await expect(menu.getByRole('menuitem', { name: 'Share' })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Replace image…' })).toBeVisible()
-    await expect(menu.getByRole('menuitem', { name: 'Star' })).toHaveCount(0)
+    await expect(menu.getByRole('menuitem', { name: 'Star', exact: true })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Move to trash' })).toBeVisible()
 
     // Open from the menu lands in the lightbox with the id in the URL.

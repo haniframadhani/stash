@@ -56,8 +56,9 @@ export interface PagePropsMap {
   images: ImageSummary[]
 }
   'drive/Starred': {
+  /** Folders cannot be starred in v1; always empty. */
   folders: { id: number, name: string }[]
-  images: ImageSummary[]
+  images: ImageItem[]
 }
   'drive/Trash': {
   folders: { id: number, name: string }[]

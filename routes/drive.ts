@@ -8,7 +8,7 @@ import PreviewImageController from '../app/Http/Controllers/PreviewImageControll
 import UploadController from '../app/Http/Controllers/UploadController.js'
 import { FolderIdParams, FolderStoreSchema, FolderUpdateSchema } from '../app/Http/Validators/FolderValidator.js'
 import { ImageIdParams, ImageUpdateSchema, ImageVersionParams } from '../app/Http/Validators/ImageValidator.js'
-import { ItemBatchSchema, ItemMoveSchema } from '../app/Http/Validators/ItemValidator.js'
+import { ItemBatchSchema, ItemMoveSchema, ItemStarSchema } from '../app/Http/Validators/ItemValidator.js'
 import { UploadOptionsSchema, ReplaceOptionsSchema } from '../app/Http/Validators/UploadValidator.js'
 
 // The private drive pages (ROUTES_SPEC §3). `/` funnels into the drive; a guest
@@ -51,8 +51,8 @@ export function registerDriveRoutes(router: Router): void {
     [FolderController, 'update'],
   ).middleware(requireAuthenticated({ redirectTo: '/login' }))
 
-  // images.update (ROUTES_SPEC §4): rename only until Move (2.4) and Star
-  // (4.1) grow the contract; the redirect keeps the browser on the folder.
+  // images.update (ROUTES_SPEC §4): rename + `starred` (4.1); the redirect
+  // keeps the browser on the folder. Moving uses `items.move`.
   router.patch(
     '/images/:id',
     { name: 'images.update', params: ImageIdParams, body: ImageUpdateSchema },
@@ -81,6 +81,12 @@ export function registerDriveRoutes(router: Router): void {
     '/items/move',
     { name: 'items.move', body: ItemMoveSchema },
     [ItemController, 'move'],
+  ).middleware(requireAuthenticated({ redirectTo: '/login' }))
+  // items.star (ROUTES_SPEC §4, task 4.1): star or unstar images in one batch.
+  router.post(
+    '/items/star',
+    { name: 'items.star', body: ItemStarSchema },
+    [ItemController, 'star'],
   ).middleware(requireAuthenticated({ redirectTo: '/login' }))
   router.post(
     '/items/trash',

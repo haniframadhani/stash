@@ -1,7 +1,6 @@
-/** The image actions shared by the context menu and (later) the lightbox and
- *  selection bar (UI_SPEC §4/§7). Items whose task has not shipped are present
- *  with `hidden: true`, so the menu never shows a dead action; the owner task
- *  passes the handler and the item appears. */
+/** The image actions shared by the context menu (UI_SPEC §4/§7). Items with
+ *  no handler are present with `hidden: true`, so the menu never shows a dead
+ *  action; the owner task passes the handler and the item appears. */
 import {
   Download,
   FolderInput,
@@ -10,15 +9,19 @@ import {
   Share2,
   SquareArrowOutUpRight,
   Star,
+  StarOff,
   Trash,
   type LucideIcon,
 } from 'lucide-react'
 import type { ImageItem } from '../types.js'
 
 export interface ImageMenuActions {
-  onOpen: () => void
-  onRename: () => void
-  onMove: () => void
+  /** Omit to hide Open (e.g. no lightbox on this page). */
+  onOpen?: () => void
+  /** Omit to hide Rename. */
+  onRename?: () => void
+  /** Omit to hide Move to…. */
+  onMove?: () => void
   /** 3.3 Share dialog. */
   onShare?: () => void
   /** 3.1 Replace image. */
@@ -51,13 +54,13 @@ export function imageDownloadUrl(image: ImageItem): string {
 
 export function imageMenuItems(image: ImageItem, actions: ImageMenuActions): ImageMenuItem[] {
   return [
-    { key: 'open', label: 'Open', icon: SquareArrowOutUpRight, onSelect: actions.onOpen },
+    { key: 'open', label: 'Open', icon: SquareArrowOutUpRight, hidden: !actions.onOpen, onSelect: actions.onOpen },
     { key: 'share', label: 'Share', icon: Share2, hidden: !actions.onShare, onSelect: actions.onShare },
     { key: 'download', label: 'Download', icon: Download, href: imageDownloadUrl(image) },
-    { key: 'rename', label: 'Rename', icon: Pencil, onSelect: actions.onRename },
+    { key: 'rename', label: 'Rename', icon: Pencil, hidden: !actions.onRename, onSelect: actions.onRename },
     { key: 'replace', label: 'Replace image…', icon: RefreshCw, hidden: !actions.onReplace, onSelect: actions.onReplace },
-    { key: 'move', label: 'Move to…', icon: FolderInput, onSelect: actions.onMove },
-    { key: 'star', label: image.starred ? 'Unstar' : 'Star', icon: Star, hidden: !actions.onStar, onSelect: actions.onStar },
+    { key: 'move', label: 'Move to…', icon: FolderInput, hidden: !actions.onMove, onSelect: actions.onMove },
+    { key: 'star', label: image.starred ? 'Unstar' : 'Star', icon: image.starred ? StarOff : Star, hidden: !actions.onStar, onSelect: actions.onStar },
     { key: 'trash', label: 'Move to trash', icon: Trash, danger: true, hidden: !actions.onTrash, onSelect: actions.onTrash },
   ]
 }

@@ -29,7 +29,7 @@ Goal: feel like Google Drive / OneDrive for images. Light, calm, content-first. 
 ```
 
 - Sidebar 256px on `lg+`, a drawer below `lg`. Top bar and toolbar are sticky. `⎋` is log out.
-- Selection mode shows a floating action bar at the bottom of the view with the count and a clear action (`✕  3 selected`); **Move** (task 2.4) is live, and `🔗 Copy link`, `★ Star` and `🗑 Trash` join it once those actions exist. On mobile it sticks to the bottom edge.
+- Selection mode shows a floating action bar at the bottom of the view with the count and a clear action (`✕  3 selected`); **Move** (task 2.4), `★ Star` (task 4.1) and `🗑 Trash` (task 4.2) are live, and `🔗 Copy link` joins it with R1.2. On mobile it sticks to the bottom edge.
 
 ## 2. Visual tokens
 

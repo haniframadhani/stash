@@ -22,14 +22,19 @@ Pages no route renders:
 
 Routes in no feature:
 
-- `GET /i/:publicId/:file` (image.show): Its action renders nothing, and neither does its controller.
-- `GET /i/:publicId` (image.latest): Its action renders nothing, and neither does its controller.
-- `GET /t/:publicId/:file` (image.thumb): Its action renders nothing, and neither does its controller.
 - `GET /` (home): Its action renders nothing, and neither does its controller.
+- `GET /preview/:publicId/:file` (preview.show): Its action renders nothing, and neither does its controller.
 - `POST /folders` (folders.store): Its action renders nothing, and neither does its controller.
 - `PATCH /folders/:id` (folders.update): Its action renders nothing, and neither does its controller.
 - `PATCH /images/:id` (images.update): Its action renders nothing, and neither does its controller.
+- `POST /images/:id/versions` (images.replace): Its action renders nothing, and neither does its controller.
+- `POST /images/:id/versions/:version/restore` (images.restoreVersion): Its action renders nothing, and neither does its controller.
 - `POST /items/move` (items.move): Its action renders nothing, and neither does its controller.
+- `POST /items/star` (items.star): Its action renders nothing, and neither does its controller.
+- `POST /items/trash` (items.trash): Its action renders nothing, and neither does its controller.
+- `POST /items/restore` (items.restore): Its action renders nothing, and neither does its controller.
+- `POST /items/delete` (items.delete): Its action renders nothing, and neither does its controller.
+- `DELETE /trash` (trash.empty): Its action renders nothing, and neither does its controller.
 - `POST /uploads` (uploads.store): Its action renders nothing, and neither does its controller.
 - `GET /health`: Not handled by a controller action.
 <!-- /guren:browser index -->

@@ -104,9 +104,16 @@ export default class DriveController extends Controller {
     return this.inertia(pages.drive.Recent, { images }, { title: 'Recent' })
   }
 
+  /** `/starred` (ROUTES_SPEC §3, task 4.1): active starred images, full cards;
+   *  folders cannot be starred in v1. */
   async starred(): Promise<Response> {
-    const images = (await Image.where({ starred: 1 }).whereNull('deletedAt').orderBy('name', 'asc').get()).map(toImageSummary)
-    return this.inertia(pages.drive.Starred, { folders: [], images }, { title: 'Starred' })
+    const urls = UrlBuilder.fromEnv(this.make<AppEnv>('env'))
+    const images = await Image.where({ starred: 1 }).whereNull('deletedAt').orderBy('name', 'asc').get()
+    return this.inertia(
+      pages.drive.Starred,
+      { folders: [], images: await toImageItems(images, urls) },
+      { title: 'Starred' },
+    )
   }
 
   async trash(): Promise<Response> {

@@ -1,7 +1,7 @@
 /** Image mutations that never touch stored bytes (ROUTES_SPEC §4): renaming
- *  updates `name` and the cosmetic `slug` but not `current_version`, so every
- *  permanent link keeps resolving — the lookup matches on `publicId` only and
- *  ignores the `{slug}` segment (PLANNING.md §7).
+ *  updates `name` and the cosmetic `slug` but not `current_version`, and
+ *  starring flips a flag; neither changes a stored object or an immutable
+ *  `(publicId, version)` link (PLANNING.md §7, task 4.1).
  */
 import { ValidationException } from '@guren/core'
 import { Image, type ImageRecord } from '../Models/Image.js'
@@ -19,4 +19,24 @@ export async function renameImage(image: ImageRecord, name: string): Promise<Ima
   const refreshed = await Image.find(image.id)
   if (!refreshed) throw new Error(`Image ${image.id} disappeared during rename`)
   return refreshed
+}
+
+/** Star is DB-only (PLANNING D1): no version bump, no object move and no
+ *  `updated_at` change, so sorting by modified is not disturbed. Unknown or
+ *  trashed ids reject the whole call (as a move does); an image already in the
+ *  requested state is a no-op. Returns how many rows actually changed. */
+export async function setStarred(imageIds: readonly number[], starred: boolean): Promise<number> {
+  const ids = [...new Set(imageIds)]
+  if (ids.length === 0) {
+    throw ValidationException.withMessages({ imageIds: ['Select at least one image to star.'] })
+  }
+  const images = await Image.whereIn('id', ids).whereNull('deletedAt').get()
+  if (images.length !== ids.length) {
+    throw ValidationException.withMessages({ items: ['Some of the selected items no longer exist.'] })
+  }
+  const target = starred ? 1 : 0
+  const changing = images.filter((image) => image.starred !== target).map((image) => image.id)
+  if (changing.length === 0) return 0
+  await Image.whereIn('id', changing).update({ starred: target })
+  return changing.length
 }

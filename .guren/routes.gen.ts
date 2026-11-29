@@ -16,6 +16,7 @@ export const routeManifest = {
   'items.delete': { method: 'POST', path: '/items/delete' },
   'items.move': { method: 'POST', path: '/items/move' },
   'items.restore': { method: 'POST', path: '/items/restore' },
+  'items.star': { method: 'POST', path: '/items/star' },
   'items.trash': { method: 'POST', path: '/items/trash' },
   'login': { method: 'GET', path: '/login' },
   'login.store': { method: 'POST', path: '/login' },
@@ -94,6 +95,7 @@ export const routes = {
     delete: (query?: RouteQuery) => route('items.delete', query),
     move: (query?: RouteQuery) => route('items.move', query),
     restore: (query?: RouteQuery) => route('items.restore', query),
+    star: (query?: RouteQuery) => route('items.star', query),
     trash: (query?: RouteQuery) => route('items.trash', query)
   },
   login: Object.assign(
@@ -171,10 +173,11 @@ declare module '@guren/core' {
       'folders.update': { params: { id: string }; body: { name?: string; parentId?: number | null } }
       'images.replace': { params: { id: string }; body: { format?: "webp" | "avif" | "original"; quality?: number; maxDimension?: number } }
       'images.restoreVersion': { params: { id: string; version: string } }
-      'images.update': { params: { id: string }; body: { name?: string } }
+      'images.update': { params: { id: string }; body: { name?: string; starred?: boolean } }
       'items.delete': { body: { imageIds: number[]; folderIds: number[] } }
       'items.move': { body: { imageIds: number[]; folderIds: number[]; targetFolderId: number | null } }
       'items.restore': { body: { imageIds: number[]; folderIds: number[] } }
+      'items.star': { body: { imageIds: number[]; folderIds: number[]; starred: boolean } }
       'items.trash': { body: { imageIds: number[]; folderIds: number[] } }
       'login.store': { body: { email: string; password: string; remember: boolean } }
       'profile.update': { body: { name: string; email: string; password: string; currentPassword: string } }
